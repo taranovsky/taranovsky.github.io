@@ -30,11 +30,11 @@ window.MathJax = {
 
 $\DeclareMathOperator{\lg}{lg}$
 
-<p style="text-align:right">Dmytro Taranovsky<br/>Sep 9, 2018 - Sep 10, 2021<br/>Minor changes: Dec 22, 2026</p>
+<p style="text-align:right">Dmytro Taranovsky<br/>Sep 9, 2018 - Sep 10, 2021<br/>Minor changes: Dec 23, 2026</p>
 
 <h1 align="center">Sorting with $\lg(n!)+o(n)$ comparisons</h1>
 
-<p><b>Abstract:</b>  We prove that comparison-based sorting is possible with $\lg(n!)+o(n)$ comparisons, specifically $\lg(n!)+O(n^{1-ε})$ for the average case, and $\lg(n!) + n 2^{-Ω(\sqrt{\log n})}$ for the worst case ($\lg(n!)+O(n^{1-ε})$ should be possible).  Furthermore, we give a possible construction for sorting with an average of $\lg(n!)+O(\log n)$ comparisons.</p>
+<p><b>Abstract:</b>  We prove that comparison-based sorting is possible with $\lg(n!)+o(n)$ comparisons, specifically $\lg(n!)+O(n^{1-ε})$ for the average case, and $\lg(n!) + n 2^{-Ω(\sqrt{\log n})}$ for the worst case.  Furthermore, we give a possible construction for sorting with an average of $\lg(n!)+O(\log n)$ comparisons.</p>
 
 
 <h2><a id="A1"/>1&nbsp;&nbsp; Introduction</h2>
@@ -43,13 +43,14 @@ $\DeclareMathOperator{\lg}{lg}$
 
 <p>A symbolic significance of $\lg(n!)+o(n)$ is that it is $o(n)$ comparisons from optimal, wasting an average of only $o(1)$ comparisons per element.  If achievable, $O(n^{0.5-ε})$ would break the square root barrier commonly seen in randomized constructions, and $O(\log n)$ is exceptionally close to having zero waste.  While the immediate benefit of the results is mostly theoretical, the constructions here enhance our understanding of probability and computation and may be useful in other contexts, especially in optimization.</p>
 
-<p><i>Prior work and history of the paper:</i>  Merge sort uses $\lg(n!) + Θ(n)$ comparisons even in the worst case, and is efficiently implementable in practice.  Merge-insertion sort (also known as Ford–Johnson sort) also uses $\lg(n!)+ Θ(n)$ comparisons but with a much smaller constant in $Θ(n)$.  <a href="#ref1">[1]</a> gives a variation and a modification that is efficient in terms of compute.  Slightly improved average bounds are obtained in <a href="#ref2">[2]</a>, and their (1,2)Insertion algorithm resembles a portion of our average-case $\lg(n!)+o(n)$ algorithm.  Many of the results in this paper were originally presented in <a href="#ref3">[3]</a> (2018), with this paper started as the expanded version.  In May 2020, I obtained $\lg(n!)+o(n)$ for the worst case, as well as a partial construction for an average of $\lg(n!)+O(\log n)$ comparisons.  Independently (but postdating my average case $\lg(n!)+o(n)$), <a href="#ref4">[4]</a> obtained a worst case $\lg(n!)+O(n \log^{-1/5} n)$ sorting algorithm.  In Aug and Sep 2021, I extended the provable results for both average and worst case (which were not even $\lg(n!)+O(n/\log n)$) to $\lg(n!)+O(n^{1-ε})$ and $\lg(n!) + n 2^{-Ω(\sqrt{\log n})}$ comparisons, respectively, corrected and expanded the $\lg(n!)+O(\log n)$ construction, and for the worst case, got a plausible $\lg(n!)+O(n^{1-ε})$ algorithm. Dec 2026 version improved the $\lg(n!) + O(n/\log n)$ average and worst case algorithms and exposition.</p>
+<p><i>Prior work and history of the paper:</i>  Merge sort uses $\lg(n!) + Θ(n)$ comparisons even in the worst case, and is efficiently implementable in practice.  Merge-insertion sort (also known as Ford–Johnson sort) also uses $\lg(n!)+ Θ(n)$ comparisons but with a much smaller constant in $Θ(n)$.  <a href="#ref1">[1]</a> gives a variation and a modification that is efficient in terms of compute.  Slightly improved average bounds are obtained in <a href="#ref2">[2]</a>, and their (1,2)Insertion algorithm resembles a portion of our average-case $\lg(n!)+o(n)$ algorithm.  Many of the results in this paper were originally presented in <a href="#ref3">[3]</a> (2018), with this paper started as the expanded version.  In May 2020, I obtained $\lg(n!)+o(n)$ for the worst case, as well as a partial construction for an average of $\lg(n!)+O(\log n)$ comparisons.  Independently (but postdating my average case $\lg(n!)+o(n)$), <a href="#ref4">[4]</a> obtained a worst case $\lg(n!)+O(n \log^{-1/5} n)$ sorting algorithm.  In Aug and Sep 2021, I extended the provable results for both average and worst case (which were not even $\lg(n!)+O(n/\log n)$) to $\lg(n!)+O(n^{1-ε})$ and $\lg(n!) + n 2^{-Ω(\sqrt{\log n})}$ comparisons, respectively, corrected and expanded the $\lg(n!)+O(\log n)$ construction, and for the worst case, got a plausible $\lg(n!)+O(n^{1-ε})$ algorithm. Dec 2026 version improved the $\lg(n!) + O(n/\log n)$ average and worst case algorithms and exposition.<br/>
+<i>Later work:</i> Postdating (and citing) this paper, <a href="#ref5">[5]</a> proves that sorting is possible with $\lg(n!)+O(n^{1-ε})$ worst case comparisons.</p>
 
 <p><i>Open problems:</i><br/>
 • Is sorting possible with an average of $\lg(n!)+O(\log n)$ comparisons? Is this optimal?<br/>
 • How many comparisons are needed in the worst case?<br/>
 Related to the above problems:<br/>
-• A proof for $\lg(n!)+O(n^{1-ε})$ worst case comparisons.<br/>
+• A proof for $\lg(n!)+O(n^{1-ε})$ worst case comparisons. (update: solved by <a href="#ref5">[5]</a>)<br/>
 • How well can the constructions in the paper for $n^{0.5+o(1)}$ and $O(n^{0.5-ε})$ and (especially) $O(\log n)$ work?<br/></p>
 
 <p><b>Outline:</b> <br/>
@@ -100,7 +101,7 @@ In section 2, we present the basic approach for the average case.  In sections 3
 
 <p><i>Common constructs</i></p>
 
-<p>We will keep a subset $S$ of sorted elements, and for each unsorted element $A$, we will keep track of the minimal interval $I_A$ of $S$ where $A$ is known to be located.  $|I_A|$ is the length of $I_A$; $I_A=I_B$ is by the identity of the intervals.  $|I_A|=1$ if we know where $A$ should be inserted into $S$.</p>
+<p>We will keep a subset $S$ of sorted elements, and for each unsorted element $A$, we will keep track of the minimal interval $I_A$ of $S$ where $A$ is known to be located.  $|I_A|$ is the length of $I_A$; $I_A=I_B$ is by the identity of the intervals.  Thus, $|I_A|$ is the number of possible insertion positions for $A$ into $S$; $|I_A|=1$ if we know where $A$ should be inserted.</p>
 
 <p>Let $\mathrm{Compare}(A,B)$ be: Compare $A$ with $B$, and then (in random order) compare $A$ and $B$ against corresponding elements of $S$ until their intervals are disjoint (or both have length 1).  The elements of $S$ are chosen (in a consistent manner) to make the probabilities for the comparison as close to 1/2 as possible, assuming that when $\mathrm{Compare}$ is called, $(A,B)$ is uniformly distributed on $I_A⨯I_B$.  Some algorithms will use Compare with nonrandom selection of $A$ vs $B$ in comparisons with $S$, such as choosing the element with the longer interval.</p>
 
@@ -127,7 +128,7 @@ In section 2, we present the basic approach for the average case.  In sections 3
 3. If $|I_A|$ is close enough to a power of 2,<sup>(note 1)</sup> remove $A$ from the batch (without forgetting $I_A$); and do similarly with $B$ (i.e. remove $B$ if $|I_B|$ is close enough to a power of 2 regardless of $|I_A|$).<br/>
 <i>Finally:</i>  Insert all elements into $S$ and complete the sort.</p>
 
-<p><i>Note 1:</i> For "close enough", any $o(1)$ relative error (as a function of $m$) works as long as $m-o(m)$ elements will be removed in step (3) (possible by note 2).  Under a conjectured randomization assumption ($\frac{|I_A|}{2^{\lfloor \lg |I_A| \rfloor}}$ behaves randomly enough), using $c \log \log m / \log m$ relative error captures $m(1-\log^{-Θ(c)}m)$ elements, allowing (using a large enough $c$) a $\lg(n!)+O(n \log \log n / \log n)$ average comparison sorting algorithm.</p>
+<p><i>Note 1:</i> For "close enough", any $o(1)$ relative error (as a function of $m$) works as long as $m-o(m)$ elements will be removed in step (3) (possible by note 2 for large enough $o(1)$).  Under a conjectured randomization assumption ($\frac{|I_A|}{2^{\lfloor \lg |I_A| \rfloor}}$ behaves randomly enough), using $c \log \log m / \log m$ relative error captures $m(1-\log^{-Θ(c)}m)$ elements, allowing (using a large enough $c$) a $\lg(n!)+O(n \log \log n / \log n)$ average comparison sorting algorithm.</p>
 
 <p><i>Note 2 (proof of the $o(m)$ bound on wasted entropy):</i> Because the same sequence of comparisons leads to the same bounding interval, almost all elements will go through step 1 $Ω(\log m)$ times and/or be removed in step 3.  In the beginning, if $A &lt; B$ and we pick $A$, we compare $A$ against element $S[≈(1-1/\sqrt{2})|S|]$, and each application of step (3) to $A$ has $Θ(1)$ probability of reducing $|I_A|$ in $≈1/(1-1/\sqrt{2})$ times.  Now for every ratio $a>1$ that is not a rational power of 2, we have $∀ε>0 \, ∀d>0 \, ∃m_1,m_2∈\mathbb{N} \,\, 1-ε &lt; \frac{a^{m_1}}{d2^{m_2}} &lt; 1+ε$ (and by compactness, an upper bound $M$ on $m_1$ can be chosen independent of $d$ if $1 ≤ d &lt; 2$).  Thus, for every $ε$, there is $M$ such that a chain of $≤M$ applications of $\mathrm{Compare}$ has $2^{-O(M)}$ probability of getting close enough to a power of 2, and so we get the $o(m)$ bound, and hence sorting with an average of $\lg(n!)+o(n)$ comparisons.</p>
 
@@ -141,13 +142,13 @@ In section 2, we present the basic approach for the average case.  In sections 3
 
 <p><i>KeyProcedure:</i><br/>  <!-- KeyProcedure is also referred to in the worst case complexity algorithm with $O(m/log m)$ waste; search for it before any renaming -->
 <u>Input</u>: A batch of $m$ elements with the same interval.  Sorted list $S$.<br/>
-<u>Do</u>: Split the $m$ elements into pairs, and for each pair, run the above Compare with $ε=1000 / \log m$ (and $c=5$ above).  Remove elements with intervals close enough to a power of 2.  Group remaining elements by intervals.  For each group with more than one element, treat it as a batch, and run KeyProcedure.</p>
+<u>Do</u>: Split the $m$ elements into pairs, and for each pair, run the above Compare with $ε=1000 / \log m$ (and $c=5$ above).  Remove elements with interval lengths within relative error $ε$ to a power of 2.  Group remaining elements by intervals.  For each group with more than one element, treat it as a batch, and run KeyProcedure.</p>
 
 <p>Finally, insert all the elements.</p>
 
-<p>1000 is just an arbitrary (impractically large) number that is sufficiently above the entropy of Compare.  With a fixed (across recursion levels) threshold $ε$ (dependent on $m$), the optimum would be $Θ(m \log \log m / \log m)$ extra comparisons, as removing a constant fraction uses an average $Θ(1/ε)$ comparisons per element.  Here, however, we remove half of the items only at depth $Θ(\log m)$, but each time we remove half the remaining items, the removal speed significantly increases, but the effective increase is in $2-Θ(1)$ times (so $ε$ does not grow too fast).  An optional optimization is to join groups with the same intervals.</p>
+<p>1000 is just an arbitrary (impractically large) number that is sufficiently above the entropy of Compare.  (Using 1000 for feasible $m$ would immediately mark all elements for insertion.)  With a fixed (across recursion levels) threshold $ε$ (dependent on $m$), the optimum would be $Θ(m \log \log m / \log m)$ extra comparisons, as removing a constant fraction uses an average $Θ(1/ε)$ comparisons per element.  Here, however, we remove half of the items only at depth $Θ(\log m)$, but each time we remove half of the remaining items, the removal speed significantly increases, but the effective increase is in $2-Θ(1)$ times (so $ε$ does not grow too fast, and $\text{waste}/(m \log^{-1} m)$ is bounded by a convergent geometric series).  An optional optimization is to join groups with the same intervals.</p>
 
-<p><i>Note:</i>  Prior to the Dec 2026 fix, I used a wrong formula for the increase in $ε$.</p>
+<p><i>Note:</i>  Prior to the Dec 2026 fix, I used a wrong formula for the increase in $ε$.</p> <!-- I used 10000(log m − 100i)/log² m where m does not change and i is the number of times the item has been through Compare; 10000/(log m − 100i) would have worked, but the approach in the new version is more elegant -->
 
 <p>$\lg(n!)+Θ(n/\log n)$ is likely optimal if all comparisons must be either with the sorted list $S$ or be exactly even (i.e. exactly 1/2 chance of yes), and all groups of entangled elements have size $O(1)$.</p>
 
@@ -224,7 +225,7 @@ Randomly choose $A∈\text{batch}$.  Let $G = \{ B∈\text{batch}: |P(A &lt; B) 
 
 <p><i>Compute</i></p>
 
-<p>For algorithms in this section (allowing approximations), on unit cost RAM, the compute can be $O(n \log^2 n / \log \log n)$.  We can also achieve $O(c n \log n)$ compute and $\lg(n!)+2^{-Ω(\sqrt{c\log n \log \log n})}$ expected comparisons for every $c≥1$.</p>
+<p>For algorithms in this section (allowing approximations), on unit cost RAM, the compute can be $O(n \log^2 n / \log \log n)$.  We can also achieve $O(c n \log n)$ compute and $\lg(n!)+ n 2^{-Ω(\sqrt{c\log n \log \log n})}$ expected comparisons for every $c≥1$.</p>
 
 <p>The logic for uninserted elements can be complicated (depending on the algorithm), but with sufficient precision, we can efficiently process elements in large groups such that all elements in a group get the same treatment.  For example, we can compare all elements in group 1 against a single specific element, and using the result, split the elements into groups 2 and 3, or arbitrarily pair up and compare elements between group 4 and group 5, yielding groups 6-9.  Also, given an element $A$, we can compute and lookup approximate intervals that have a large enough chance of yielding a length close to a power of 2 (instead of searching through all groups).</p>
 
@@ -434,7 +435,7 @@ Note:  We suspect this is possible.  Also, for comparison, the possible $\lg(n!)
 
 <h3><a id="A8.1"/>8.1&nbsp;&nbsp; General notes</h3>
 
-<p>There is often a gap between average-case and worst-case complexity of algorithms.  For example, for finding median, there is a linear gap between the average case ($1.5n+o(n)$ comparisons) and the worst case (at least $(2+ε)n-O(1)$ comparisons)<a href="#ref5">[5]</a>.  We suspect that sorting can be done in worst-case $\lg(n!)+O(n^{1-ε})$ but not $\lg(n!)+O(n^ε)$ comparisons. <!-- not clear: with $\lg(n!) + \tilde{O}(\sqrt n)$ being a plausible optimum.--></p>
+<p>There is often a gap between average-case and worst-case complexity of algorithms.  For example, for finding median, there is a linear gap between the average case ($1.5n+o(n)$ comparisons) and the worst case (at least $(2+ε)n-O(1)$ comparisons)<a href="#ref6">[6]</a>.  We suspect that sorting can be done in worst-case $\lg(n!)+O(n^{1-ε})$ but not $\lg(n!)+O(n^ε)$ comparisons. <!-- not clear: with $\lg(n!) + \tilde{O}(\sqrt n)$ being a plausible optimum.--></p>
 
 <p>Our constructions above, being heavily reliant on probability, do not immediately work for the worst case.  However, some of the algorithms are sufficiently robust that we can bias the comparisons such that either we get enough randomization or we consistently gain information compared to 1 bit / comparison, which will compensate the nonrandomness.  We prove that $\lg(n!)+o(n)$ is possible, and also give a likely construction for $\lg(n!)+O(n^{1-ε})$ comparisons.</p>
 
@@ -516,7 +517,7 @@ $c$ — a scale for entropy savings in case of failure.<br/>
 
 <p>We now give a plausible worst-case $\lg(n!)+O(n^{1-ε})$ comparison sorting algorithm by adding safeguards/incentives to the likely average-case algorithm.  Some safeguards are likely unnecessary, and for others, we made arbitrary numerical choices (that we expect to work), and we do not have a proof that we did not miss any safeguards.</p>
 
-<p>As before, we use a batch of $m=n^{1-Ω(1)}$ elements, say $\sqrt n$ (though insertion of smaller batches below should also give $m^{-Ω(1)}$ per-element waste).  Furthermore, since we are not optimizing $ε$, we can choose say $m^{1/8}$ approximate intervals (using uniform grid of size (i.e. number of points) $m^{1/16}$ works), with all logic except final insertion depending only on the approximate interval(s).  We get a $m^{1-ε}$ initial budget for entropy waste ($ε=10^{-9}$ should be small enough), which (also as before) will allow us to use imbalanced comparisons, and increase the budget if the outcome is the smaller interval (technically, the less likely interval assuming random distribution), and vice versa.</p>
+<p>As before, we use a batch of $m=n^{1-Ω(1)}$ elements, say $\sqrt n$ (though insertion of smaller batches should also give $m^{-Ω(1)}$ per-element waste).  Furthermore, since we are not optimizing $ε$, we can choose say $m^{1/8}$ approximate intervals (using uniform grid of size (i.e. number of points) $m^{1/16}$ works), with all logic except final insertion depending only on the approximate interval(s).  We get a $m^{1-ε}$ initial budget for entropy waste ($ε=10^{-9}$ should be small enough), which (also as before) will allow us to use imbalanced comparisons, and increase the budget if the outcome is the smaller interval (technically, the less likely interval assuming random distribution), and vice versa.</p>
 
 <p><i>Simulating randomness:</i> Because we only need to process elements in large batches, we can deterministically simulate random-enough behavior.  $\operatorname{random}(c,d)$ chooses a real number approximately uniformly between $c$ and $d$ (assuming $c&lt;d$), with the uniformity holding for the current group.  The group includes the place in the algorithm, the iteration number, the approximate intervals of the one or two elements we are processing, and if they are entangled, which element is smaller.  In the algorithm, we simulate all randomness this way, and use 'representative' to indicate this use of pseudorandomness.</p>
 
@@ -553,8 +554,9 @@ Furthermore, we can bias the comparisons to appropriately handle the worst case.
 <p><a id="ref1">[1]</a> Stefan Edelkamp and Armin Weiß. QuickXsort: Efficient Sorting with n log n - 1.399n + o(n) Comparisons on Average. <i>CSR 2014</i>: pp. 139–152.<br/>
 <a id="ref2">[2]</a> Kazuo Iwama and Junichi Teruyama.  Improved Average Complexity for Comparison-Based Sorting. <i>WADS 2017: Algorithms and Data Structures</i> pp. 485-496.<br/>
 <a id="ref3">[3]</a> Dmytro Taranovsky. Sorting with an average of $\lg(n!)+o(n)$ comparisons. <a href="https://cstheory.stackexchange.com/questions/41493/sorting-with-an-average-of-mathrmlgnon-comparisons">https://cstheory.stackexchange.com/questions/41493/sorting-with-an-average-of-mathrmlgnon-comparisons</a> .<br/>
-<a id="ref5">[4]</a> Igor Sergeevich Sergeev, <i> On the upper bound of the complexity of sorting</i>, Computational Mathematics and Mathematical Physics 61(2), 329-346 (2021). <a href="https://doi.org/10.1134/S0965542521020111">doi:10.1134/S0965542521020111</a><br/>
-<a id="ref5">[5]</a> Dorit Dor and Uri Zwick. Median Selection Requires $(2+\epsilon)n$ Comparisons. <i>SIAM Journal on Discrete Mathematics</i>, 2001, Vol. 14, No. 3 : pp. 312-325.</p>
+<a id="ref4">[4]</a> Igor Sergeevich Sergeev, <i> On the upper bound of the complexity of sorting</i>, Computational Mathematics and Mathematical Physics 61(2), 329-346 (2021), <a href="https://doi.org/10.1134/S0965542521020111">doi:10.1134/S0965542521020111</a> .<br/>
+<a id="ref5">[5]</a> Takuya Akiba (AI assisted). Comparison sorting with polynomially sublinear excess. <a href="https://hexagonmath.org/2612.04591">Hexagon 2612.04591</a>, version 1, Dec. 20, 2026.<br/>
+<a id="ref6">[6]</a> Dorit Dor and Uri Zwick. Median Selection Requires $(2+\epsilon)n$ Comparisons. <i>SIAM Journal on Discrete Mathematics</i>, 2001, Vol. 14, No. 3 : pp. 312-325.</p>
 
 </body>
 </html>
